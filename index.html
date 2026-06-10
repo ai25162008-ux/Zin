@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>MoodFood 🍽️</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --orange:#d95f2b;
+  --orange-light:#e8784a;
+  --cream:#fdf6ec;
+  --cream2:#f5ede0;
+  --white:#ffffff;
+  --text:#2c1a0e;
+  --muted:#8a7060;
+  --border:#e8d8c8;
+  --shadow:rgba(180,100,50,0.12);
+}
+body{
+  font-family:'Noto Sans JP',sans-serif;
+  background:var(--cream);
+  color:var(--text);
+  min-height:100vh;
+  padding-bottom:60px;
+  overflow-x:hidden;
+}
+
+/* ─── HEADER ─── */
+.hd{
+  background:var(--orange);
+  padding:36px 24px 52px;
+  text-align:center;
+  position:relative;
+  clip-path:ellipse(110% 100% at 50% 0%);
+}
+.hd-icon{
+  font-size:2.4rem;
+  margin-bottom:10px;
+  display:block;
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,0.15));
+}
+.hd-title{
+  font-size:2.2rem;
+  font-weight:700;
+  color:#fff;
+  letter-spacing:-0.01em;
+  margin-bottom:6px;
+}
+.hd-sub{
+  font-size:0.85rem;
+  color:rgba(255,255,255,0.88);
+  font-weight:300;
+  letter-spacing:0.04em;
+}
+
+/* ─── STEP DOTS ─── */
+.dots{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin:20px 0 4px;
+}
+.dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--border);
+  transition:all 0.3s ease;
+}
+.dot.active{
+  background:var(--orange);
+  transform:scale(1.25);
+  box-shadow:0 0 0 3px rgba(217,95,43,0.2);
+}
+.dot.done{
+  background:var(--orange-light);
+}
+
+/* ─── MAIN AREA ─── */
+.main{
+  padding:0 16px;
+  max-width:520px;
+  margin:0 auto;
+}
+
+/* ─── CHAT BUBBLE (bot) ─── */
+.bot-row{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  margin:16px 0 0;
+  animation:fadeUp 0.4s ease both;
+}
+.bot-avatar{
+  width:42px;height:42px;flex-shrink:0;
+  border-radius:50%;
+  background:var(--orange);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;
+  box-shadow:0 3px 10px var(--shadow);
+  margin-top:2px;
+}
+.bot-bubble{
+  background:var(--white);
+  border-radius:18px;
+  border-top-left-radius:4px;
+  padding:14px 18px;
+  font-size:0.88rem;
+  line-height:1.75;
+  font-weight:400;
+  box-shadow:0 2px 12px var(--shadow);
+  color:var(--text);
+  white-space:pre-line;
+  flex:1;
+}
+/* ─── USER BUBBLE ─── */
+.user-row{
+  display:flex;
+  justify-content:flex-end;
+  margin:12px 0 0;
+  animation:fadeUp 0.4s ease both;
+}
+.user-bubble{
+  background:var(--orange);
+  color:#fff;
+  border-radius:18px;
+  border-bottom-right-radius:4px;
+  padding:11px 18px;
+  font-size:0.88rem;
+  font-weight:500;
+  max-width:78%;
+  box-shadow:0 2px 10px var(--shadow);
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ─── QUESTION CARD ─── */
+.q-card{
+  background:var(--white);
+  border-radius:20px;
+  padding:20px 18px 18px;
+  margin:14px 0 0;
+  box-shadow:0 4px 20px var(--shadow);
+  animation:fadeUp 0.4s ease 0.08s both;
+}
+.q-num{
+  font-size:0.7rem;
+  font-weight:700;
+  color:var(--orange);
+  letter-spacing:0.1em;
+  margin-bottom:4px;
+}
+.q-text{
+  font-size:1rem;
+  font-weight:700;
+  margin-bottom:16px;
+  line-height:1.4;
+}
+.opts-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-bottom:14px;
+}
+.opt{
+  padding:12px 8px;
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  background:var(--cream);
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:0.82rem;
+  font-weight:500;
+  color:var(--text);
+  cursor:pointer;
+  transition:all 0.18s ease;
+  text-align:center;
+  line-height:1.35;
+}
+.opt:hover{
+  border-color:var(--orange-light);
+  background:rgba(232,120,74,0.08);
+}
+.opt.selected{
+  border-color:var(--orange);
+  background:rgba(217,95,43,0.1);
+  color:var(--orange);
+}
+
+/* free input */
+.free-row{
+  display:flex;
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  overflow:hidden;
+  margin-bottom:14px;
+  background:var(--cream);
+}
+.free-inp{
+  flex:1;
+  padding:10px 14px;
+  border:none;
+  background:transparent;
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:0.85rem;
+  color:var(--text);
+  outline:none;
+}
+.free-inp::placeholder{color:var(--muted)}
+.free-send{
+  padding:0 16px;
+  border:none;
+  border-left:1.5px solid var(--border);
+  background:transparent;
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:0.8rem;
+  font-weight:700;
+  color:var(--orange);
+  cursor:pointer;
+  transition:background 0.15s;
+}
+.free-send:hover{background:rgba(217,95,43,0.08)}
+
+/* next button */
+.next-btn{
+  width:100%;
+  padding:15px;
+  border:none;
+  border-radius:14px;
+  background:var(--orange);
+  color:#fff;
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:0.95rem;
+  font-weight:700;
+  cursor:pointer;
+  letter-spacing:0.04em;
+  transition:all 0.2s ease;
+  box-shadow:0 4px 16px var(--shadow);
+}
+.next-btn:hover{background:var(--orange-light);transform:translateY(-1px)}
+.next-btn:disabled{background:#ccc;box-shadow:none;cursor:default;transform:none}
+
+/* ─── TYPING ─── */
+.typing{display:flex;gap:5px;align-items:center;padding:4px 2px}
+.typing span{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--orange-light);
+  animation:td 1.2s ease-in-out infinite;
+}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes td{
+  0%,80%,100%{opacity:0.35;transform:translateY(0)}
+  40%{opacity:1;transform:translateY(-5px)}
+}
+
+/* ─── RESULTS ─── */
+.intro-msg{
+  background:var(--white);
+  border-radius:18px;
+  border-top-left-radius:4px;
+  padding:14px 18px;
+  font-size:0.88rem;
+  line-height:1.75;
+  box-shadow:0 2px 12px var(--shadow);
+  margin:0;
+  flex:1;
+}
+
+.r-card{
+  background:var(--white);
+  border-radius:20px;
+  overflow:hidden;
+  margin:16px 0 0;
+  box-shadow:0 4px 20px var(--shadow);
+  animation:fadeUp 0.5s ease both;
+}
+.r-header{
+  padding:16px 20px 12px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  border-bottom:1px solid var(--cream2);
+}
+.r-badge{
+  width:40px;height:40px;flex-shrink:0;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;
+  font-weight:800;
+  color:#fff;
+}
+.r-badge.b1{background:var(--orange)}
+.r-badge.b2{background:#c88b28}
+.r-badge.b3{background:#2a8a5e}
+.r-name{
+  font-size:1.2rem;
+  font-weight:700;
+  line-height:1.2;
+}
+.r-sub{
+  font-size:0.72rem;
+  color:var(--muted);
+  font-weight:400;
+  margin-top:1px;
+}
+.r-body{padding:14px 20px 16px}
+.r-row{
+  display:flex;
+  gap:10px;
+  margin-bottom:10px;
+  font-size:0.83rem;
+  line-height:1.65;
+  align-items:flex-start;
+}
+.r-row:last-child{margin-bottom:0}
+.r-icon{
+  font-size:1rem;flex-shrink:0;
+  margin-top:1px;
+}
+.r-lbl{
+  font-size:0.68rem;
+  font-weight:700;
+  color:var(--orange);
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  min-width:44px;
+  flex-shrink:0;
+  padding-top:3px;
+}
+.vibe-tag{
+  display:inline-block;
+  background:rgba(217,95,43,0.1);
+  color:var(--orange);
+  border-radius:100px;
+  padding:3px 12px;
+  font-size:0.78rem;
+  font-weight:700;
+}
+
+/* ─── RESTART ─── */
+.restart-wrap{
+  padding:24px 0 8px;
+  animation:fadeUp 0.4s ease 0.6s both;
+}
+.restart-btn{
+  width:100%;
+  padding:14px;
+  border:2px solid var(--orange);
+  border-radius:14px;
+  background:transparent;
+  color:var(--orange);
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:0.9rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:all 0.2s;
+  letter-spacing:0.04em;
+}
+.restart-btn:hover{background:var(--orange);color:#fff}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <span class="hd-icon">🍽️</span>
+  <div class="hd-title">MoodFood</div>
+  <div class="hd-sub">今の気分に合った、最高のランチを探しましょう</div>
+</div>
+
+<div class="dots" id="dots">
+  <div class="dot active" id="d0"></div>
+  <div class="dot" id="d1"></div>
+  <div class="dot" id="d2"></div>
+  <div class="dot" id="d3"></div>
+</div>
+
+<div class="main" id="main"></div>
+
+<script>
+const QS=[
+  {num:"質問 1 / 3",q:"😊 今の気分はどうですか？",opts:["😤 ストレス気味","🎉 ハッピー","😴 のんびり","🌍 冒険したい","😔 落ち込み気味","⚡ やる気満々"]},
+  {num:"質問 2 / 3",q:"💪 今日のエネルギーレベルは？",opts:["💻 デスクワーク中","🏋️ 運動した後","😵 寝不足気味","🚶 普通に活動","🏃 超忙しい"]},
+  {num:"質問 3 / 3",q:"🙏 食事の希望・制限はある？",opts:["🌱 ベジタリアン","💰 節約したい","⏱ とにかく早く","🚫 アレルギーあり","✅ なんでもOK"]}
+];
+
+const DISHES={
+  stressed:{desk:{any:[
+    {name:"親子丼",sub:"The Exhale Option",why:"ふわとろ卵とやさしい出汁が、ストレスで固まった心をゆっくりほぐしてくれます。一口ごとに肩の力が抜けていく。",vibe:"ため息が出るほどの安堵感",how:"吉野家・すき家・近くの定食屋で。テイクアウトしてデスクで静かに。"},
+    {name:"カツカレー",sub:"The Fight Back Option",why:"「カツ」という字が既に応援してくれている。スパイシーなカレーが滞った思考をリセットしてくれます。",vibe:"スパイシーな反撃モード",how:"CoCo壱・松のやでサクッとテイクアウト。午後に備えてエネルギー全チャージ。"},
+    {name:"冷やし中華",sub:"The Cool Down Option",why:"ストレスで熱くなった頭を、さっぱり冷たい麺でクールダウン。酸味が緊張をほぐしてくれます。",vibe:"頭をスーッとリセット",how:"中華料理店かコンビニ冷やし中華でサクッと。"}
+  ],veg:[
+    {name:"豆腐と野菜の味噌汁定食",sub:"The Zen Option",why:"シンプルな和食が心を落ち着かせます。豆腐のイソフラボンがストレスホルモンをそっと和らげてくれる。",vibe:"禅のような静けさ",how:"定食屋・大戸屋で。自宅ならレトルト味噌汁＋豆腐でも完璧。"},
+    {name:"野菜カレー",sub:"The Veggie Power Option",why:"彩り豊かな野菜とスパイスの組み合わせが、停滞した気分を一気に動かしてくれます。",vibe:"色鮮やかな元気チャージ",how:"インドカレー屋さんかCoCo壱の野菜カレーで。"},
+    {name:"アボカドサラダ丼",sub:"The Green Calm Option",why:"アボカドの良質な脂肪酸が神経を落ち着かせ、ストレス耐性をサポート。体にやさしい選択。",vibe:"緑のデトックス気分",how:"サラダ専門店かカフェで。コンビニのサラダ＋アボカドの組み合わせもOK。"}
+  ]},workout:{any:[
+    {name:"鶏むね肉定食",sub:"The Recovery Warrior Option",why:"ストレスと運動で消耗した体に、高タンパク鶏むね肉が筋肉を修復しながら心も満たす。一石二鳥。",vibe:"クリーンでパワフルな回復",how:"定食屋か自宅でサクッと焼いて。コンビニのサラダチキンも超手軽。"},
+    {name:"牛丼（大盛り）",sub:"The Full Reload Option",why:"運動後のストレスと疲労には、鉄分とタンパク質が詰まった牛丼が最高の処方箋。大盛り一択。",vibe:"豪快に、遠慮なく補給",how:"吉野家・すき家・松屋で即テイクアウト。"},
+    {name:"サバ定食",sub:"The Smart Recovery Option",why:"オメガ3がストレスホルモンを抑制しながら、運動で使ったエネルギーをしっかり補給。",vibe:"賢くおいしい回復飯",how:"和食チェーンや定食屋さんで。"}
+  ],veg:[
+    {name:"豆腐ステーキ定食",sub:"The Plant Power Option",why:"高タンパク豆腐がしっかり筋肉を補修。ストレスで荒れた心にも、やさしい和食がしみる。",vibe:"穏やかなのにパワフル",how:"定食屋か自宅でフライパン一枚でできます。"},
+    {name:"キヌアとアボカドボウル",sub:"The Super Food Option",why:"完全タンパク質のキヌアが運動疲労を癒しながら、アボカドの脂肪酸がストレスを和らげる。",vibe:"洗練されたウェルネスボウル",how:"カフェやポケボウル系の店で。"},
+    {name:"納豆麦ご飯定食",sub:"The Gut Brain Option",why:"腸と脳はつながっている。納豆の発酵パワーが腸内環境を整え、ストレス軽減をサポート。",vibe:"地味にすごい最強の日本食",how:"定食屋か自宅で超簡単に。コスパ最高。"}
+  ]}},
+  happy:{any:{any:[
+    {name:"海鮮ちらし寿司",sub:"The Fiesta Option",why:"華やかな見た目と贅沢なネタが、お祝いムードを一層盛り上げてくれます。今日は自分を褒めてあげて！",vibe:"キラキラ輝くご褒美タイム",how:"デパ地下や寿司屋で特別感たっぷりに。テイクアウトしてデスクパーティーも◎。"},
+    {name:"炭火焼き肉ランチ",sub:"The Grand Celebration Option",why:"うきうき気分に焼き肉ほどふさわしいものはない。煙と共に喜びを昇華させよう！",vibe:"テンションMAX、肉の祭典",how:"焼き肉ランチは夜より断然リーズナブル。近くの焼き肉屋のランチメニューをチェック！"},
+    {name:"パスタ＋デザート付きランチ",sub:"The Bistro Option",why:"イタリアンのランチコースで自分へのご褒美タイムを。デザート付きで完璧な祝福を。",vibe:"ヨーロッパの午後の幸福感",how:"近くのイタリアンレストランでイートイン。今日くらいゆっくりしてもいい！"}
+  ],veg:[
+    {name:"野菜づくしビュッフェ",sub:"The Colourful Feast Option",why:"たくさんの種類を少しずつ楽しめるビュッフェはお祝いムードにぴったり！",vibe:"華やかで楽しい食の遊園地",how:"野菜ビュッフェやサラダバーのある店で。思いっきり楽しんで。"},
+    {name:"アボカドと豆腐のおしゃれボウル",sub:"The Aesthetic Celebration Option",why:"見た目も華やかで心も満たされる。今日という特別な日を写真に残したくなるはず。",vibe:"映えと美味しさの完璧な融合",how:"おしゃれなカフェやヘルシー系レストランで。"},
+    {name:"抹茶パフェランチ",sub:"The Sweet Victory Option",why:"今日くらい甘いものをランチにしてもいい！お祝いにスイーツで自分を祝福しよう。",vibe:"幸せの極致、罪悪感ゼロ",how:"カフェや抹茶専門店でゆったりと。"}
+  ]}},
+  lazy:{any:[
+    {name:"おにぎり3個＋豚汁",sub:"The Zero Effort Option",why:"眠い時はシンプルが一番。コンビニで2分調達、温かい豚汁が体をじんわり起こしてくれる。",vibe:"ぐうたら最強セット",how:"コンビニで即調達。デスクで食べながら回復を待つだけ。"},
+    {name:"温かいうどん",sub:"The Soft Day Option",why:"噛む力も最小限でOKなうどんは、ぐったり日の救世主。やさしいだしが眠い脳にしみる。",vibe:"ぐんにゃり系の最強和食",how:"丸亀製麺・はなまるうどんで。3分で食べられる最速ランチ。"},
+    {name:"コンビニ弁当（からあげ系）",sub:"The Brain Bribe Option",why:"疲れた体には脳がご褒美を求めています。揚げ物の幸福感で、午後も乗り切れる気がしてくる。",vibe:"疲れた脳へのご褒美賄賂",how:"コンビニのホットスナック＋お弁当で。5分で完結。"}
+  ],veg:[
+    {name:"コンビニサラダ＋スープ",sub:"The Effortless Healthy Option",why:"体は疲れているけど健康も気になる時に。コンビニで全部揃うから判断力ゼロでも大丈夫。",vibe:"努力ゼロのヘルシーランチ",how:"コンビニで袋ごとそのまま食べてOK。今日はそれでいい。"},
+    {name:"レトルトカレー＋パン",sub:"The Home Treasure Option",why:"家にあるもので済ませる日があってもいい。レトルトカレーは立派なランチ、胸を張って。",vibe:"引きこもり上等の開き直り",how:"自宅でレンチン3分。食器洗いも最小限に。"},
+    {name:"インスタントラーメン＋卵",sub:"The Comfort Classic Option",why:"インスタントラーメンに卵を加えるだけで立派な一食。今日の自分にやさしくしよう。",vibe:"懐かしくて温かい逃げ場所",how:"自宅で5分、鍋一つで完結。後片付けも楽チン。"}
+  ]},
+  adventurous:{any:{any:[
+    {name:"フォー（ベトナム麺）",sub:"The Time Travel Option",why:"一口食べれば脳内でハノイへワープ！冒険心を満たしながらも体にやさしいヘルシーな選択。",vibe:"東南アジアの路地裏の風",how:"ベトナム料理店かアジア料理店で。近くにない場合はエスニックカップ麺でお試しを。"},
+    {name:"タコス（メキシカン）",sub:"The Border Crossing Option",why:"スパイシーな具材とサルサソースが、日常のルーティンをぶち壊す最高の刺激剤。",vibe:"カラフルで陽気な越境体験",how:"メキシカンレストランかタコベルで。初めてのトッピングを一つ試して！"},
+    {name:"インド料理のターリーセット",sub:"The Spice Explorer Option",why:"数種類のカレーを少しずつ楽しめるターリーは、冒険心をくすぐる最強の味覚探検キット。",vibe:"スパイスの宇宙へダイブ",how:"本格インド料理店でランチターリーをぜひ。想像以上のボリュームにびっくり必至。"}
+  ],veg:[
+    {name:"ファラフェルラップ（中東風）",sub:"The Silk Road Option",why:"ひよこ豆のコロッケをラップしたファラフェルは、冒険心旺盛な人にぴったりのエキゾチックな一品。",vibe:"中東市場の香ばしい風",how:"中東料理・トルコ料理店で。ケバブ屋さんにあることも。"},
+    {name:"韓国ビビンバ（ベジ版）",sub:"The Gochujang Adventure Option",why:"カラフルなナムルとコチュジャンをぐるぐる混ぜる行為自体が楽しい！刺激と満足感を同時に。",vibe:"ぐるぐる混ぜるテンション上昇",how:"韓国料理店でイートイン。自宅なら冷蔵庫の野菜を総動員して。"},
+    {name:"台湾まぜそば",sub:"The Night Market Option",why:"台湾のナイトマーケットを思わせる濃厚でスパイシーな一杯。日常に非日常を連れてきてくれる。",vibe:"台湾の熱狂的なエネルギー",how:"台湾料理店か台湾まぜそば専門店で。意外と近くにあるかも。"}
+  ]}},
+  sad:{any:{any:[
+    {name:"肉じゃが定食",sub:"The Hometown Option",why:"甘じょっぱいお出汁がしみた肉じゃがは、落ち込んだ心を静かに抱きしめてくれる日本の定番料理。",vibe:"帰ってきた、ただいまの味",how:"定食屋・大戸屋で。自宅なら圧力鍋で30分で完成。"},
+    {name:"オムライス",sub:"The Childhood Hug Option",why:"ふわっとした卵に包まれたケチャップライスは、大人でも無条件に幸せにしてくれる魔法の料理。",vibe:"子供の頃の幸せな記憶",how:"喫茶店・洋食屋さんで。ナイフを入れてとろりと溢れる瞬間を。"},
+    {name:"醤油ラーメン",sub:"The Eternal Friend Option",why:"どんな気分でも裏切らないラーメンは癒し系ランチの不動のエース。スープを飲み干す頃には少し笑顔に。",vibe:"無条件に寄り添う存在",how:"馴染みのラーメン屋さんへ。いつもの一杯が最高の答え。"}
+  ],veg:[
+    {name:"茶碗蒸し＋炊き込みご飯",sub:"The Gentle Soul Option",why:"ふるふる茶碗蒸しのやさしさといったら…。だしのうまみが体の芯から温めてくれます。",vibe:"絹ごし豆腐より柔らかな癒し",how:"和食屋さんや料亭風定食屋で。"},
+    {name:"かぼちゃの煮物定食",sub:"The Autumn Memory Option",why:"甘いかぼちゃの煮物は視覚的にも温かくて、食べると自然と肩の力が抜けていきます。",vibe:"オレンジ色の幸福感",how:"和食定食屋・大戸屋で。コンビニの総菜コーナーにもよくあります。"},
+    {name:"豆乳鍋定食",sub:"The Cozy Wrap Option",why:"やさしい豆乳スープが体をじんわり包み込む。野菜もたっぷりで、癒しと栄養を同時に。",vibe:"白い湯気に包まれる幸福",how:"和食チェーンや鍋料理屋で。"}
+  ]}},
+  energetic:{any:{any:[
+    {name:"ガッツリ唐揚げ定食",sub:"The Full Power Option",why:"やる気満々の今日は、エネルギー全開で行きましょう！揚げ物の満足感がさらに気分を上げてくれる。",vibe:"全力全開、止まらない勢い",how:"唐揚げ専門店や定食屋で。ご飯大盛りで！"},
+    {name:"ステーキランチ",sub:"The Champion Option",why:"今日のあなたにはステーキがふさわしい。タンパク質と鉄分で体の中からさらにパワーアップ！",vibe:"勝者のランチ",how:"ステーキガスト・いきなりステーキなどで。ランチは夜より断然コスパ◎。"},
+    {name:"担担麺",sub:"The Fire Up Option",why:"スパイシーな担担麺がやる気満々のテンションをさらに加速させる。辛さで脳内アドレナリン放出！",vibe:"スパイシーに燃え上がる",how:"担担麺専門店か中華料理店で。辛さレベルは少し上げてみて！"}
+  ],veg:[
+    {name:"アボカドボウル（キヌア入り）",sub:"The Peak Performance Option",why:"完全栄養のキヌアとアボカドが、やる気を持続させる最強の燃料になってくれます。",vibe:"洗練されたハイパフォーマンス飯",how:"カフェやポケボウル系の店で。"},
+    {name:"野菜たっぷり豆腐チゲ",sub:"The Spicy Vitality Option",why:"スパイシーなチゲがやる気に火をつける！豆腐と野菜のタンパク質でエネルギーも持続。",vibe:"辛くて熱い活力の源",how:"韓国料理店や定食屋さんで。"},
+    {name:"野菜カレー（辛口）",sub:"The Green Power Option",why:"カラフルな野菜と辛口スパイスの組み合わせが、あなたのやる気をさらに一段階引き上げる！",vibe:"色鮮やかな野菜の爆発力",how:"CoCo壱の野菜カレー辛口か、インド料理店で。"}
+  ]}}
+};
+
+function getDishes(a0,a1,a2){
+  const isVeg=a2.includes("ベジ");
+  const isBudget=a2.includes("節約");
+  const isFast=a2.includes("早く");
+  const isWorkout=a1.includes("運動");
+  const isSleepy=a1.includes("寝不足");
+
+  let pool;
+  if(a0.includes("ストレス")){
+    const e=isWorkout?DISHES.stressed.workout:DISHES.stressed.desk;
+    pool=isVeg?e.veg:e.any;
+  } else if(a0.includes("ハッピー")){
+    pool=isVeg?DISHES.happy.any.veg:DISHES.happy.any.any;
+  } else if(a0.includes("のんびり")){
+    pool=isVeg?DISHES.lazy.veg:DISHES.lazy.any;
+  } else if(a0.includes("冒険")){
+    pool=isVeg?DISHES.adventurous.any.veg:DISHES.adventurous.any.any;
+  } else if(a0.includes("落ち込み")){
+    pool=isVeg?DISHES.sad.any.veg:DISHES.sad.any.any;
+  } else if(a0.includes("やる気")){
+    pool=isVeg?DISHES.energetic.any.veg:DISHES.energetic.any.any;
+  } else {
+    pool=isVeg?DISHES.happy.any.veg:DISHES.happy.any.any;
+  }
+
+  if(isBudget){const c=pool.filter(d=>d.how.includes("コンビニ")||d.how.includes("自宅")||d.how.includes("定食"));if(c.length>=2)pool=c;}
+  if(isFast){const f=pool.filter(d=>d.how.includes("コンビニ")||d.how.includes("テイクアウト")||d.how.includes("即"));if(f.length>=2)pool=f;}
+  return (pool||DISHES.happy.any.any).slice(0,3);
+}
+
+function getIntro(a0){
+  if(a0.includes("ストレス")) return "お疲れ様です😔 ちゃんとご飯を食べて、少しでも楽になってほしい。今日の気分にぴったりのランチを3つ選びました✨";
+  if(a0.includes("ハッピー")) return "その最高なエネルギー、ランチでさらに加速させましょう🎉 お祝いにふさわしい3択を用意しました！";
+  if(a0.includes("のんびり")) return "今日はとにかく楽にいきましょう😌 無理なく食べられる、シンプルで美味しいランチを3つ。";
+  if(a0.includes("冒険")) return "その冒険心、ランチでも全開に！🌍 日常から抜け出せるワクワクする3択を厳選しました。";
+  if(a0.includes("落ち込み")) return "今日はゆっくりご飯を食べましょう🤗 心がほっとする、温かいランチを3つピックアップしました。";
+  if(a0.includes("やる気")) return "最高の状態ですね⚡ そのやる気をさらに燃やすランチを3つ選びました！";
+  return "今日のあなたにぴったりのランチ、3つ厳選しました✨";
+}
+
+// ─── STATE ───
+let step=0,answers=[],selectedOpt=null;
+
+function updateDots(){
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('d'+i);
+    d.className='dot'+(i<step?' done':i===step?' active':'');
+  }
+}
+
+// ─── ADD CHAT ELEMENTS ───
+const main=document.getElementById('main');
+
+function addBot(text,delay=0){
+  const row=document.createElement('div');row.className='bot-row';row.style.animationDelay=delay+'s';
+  row.innerHTML=`<div class="bot-avatar">🍽️</div><div class="bot-bubble">${text}</div>`;
+  main.appendChild(row);main.scrollTop=main.scrollHeight;window.scrollTo(0,document.body.scrollHeight);
+}
+
+function addUser(text){
+  const row=document.createElement('div');row.className='user-row';
+  row.innerHTML=`<div class="user-bubble">${text}</div>`;
+  main.appendChild(row);window.scrollTo(0,document.body.scrollHeight);
+}
+
+function showTyping(){
+  const row=document.createElement('div');row.className='bot-row';row.id='typing';
+  row.innerHTML='<div class="bot-avatar">🍽️</div><div class="bot-bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
+  main.appendChild(row);window.scrollTo(0,document.body.scrollHeight);
+}
+function removeTyping(){const t=document.getElementById('typing');if(t)t.remove();}
+
+function showQCard(qi){
+  const q=QS[qi];
+  const card=document.createElement('div');card.className='q-card';card.id='qcard';
+
+  const numEl=document.createElement('div');numEl.className='q-num';numEl.textContent=q.num;
+  const textEl=document.createElement('div');textEl.className='q-text';textEl.textContent=q.q;
+  const grid=document.createElement('div');grid.className='opts-grid';grid.id='optsgrid';
+
+  q.opts.forEach(o=>{
+    const btn=document.createElement('button');btn.className='opt';btn.textContent=o;
+    btn.addEventListener('click',()=>selectOpt(btn,o));
+    grid.appendChild(btn);
+  });
+
+  const frow=document.createElement('div');frow.className='free-row';
+  const inp=document.createElement('input');inp.className='free-inp';inp.id='fi';inp.placeholder='自由に入力…';
+  const fsend=document.createElement('button');fsend.className='free-send';fsend.textContent='送信';
+  fsend.addEventListener('click',submitFree);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')submitFree();});
+  frow.appendChild(inp);frow.appendChild(fsend);
+
+  const nextBtn=document.createElement('button');nextBtn.className='next-btn';nextBtn.id='nextbtn';
+  nextBtn.disabled=true;nextBtn.textContent='次へ →';
+  nextBtn.addEventListener('click',submitAnswer);
+
+  card.appendChild(numEl);card.appendChild(textEl);card.appendChild(grid);
+  card.appendChild(frow);card.appendChild(nextBtn);
+  main.appendChild(card);
+  window.scrollTo(0,document.body.scrollHeight);
+}
+
+function selectOpt(btn,val){
+  document.querySelectorAll('.opt').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedOpt=val;
+  document.getElementById('fi').value='';
+  document.getElementById('nextbtn').disabled=false;
+}
+
+function submitFree(){
+  const v=document.getElementById('fi').value.trim();
+  if(!v)return;
+  selectedOpt=v;
+  document.querySelectorAll('.opt').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('nextbtn').disabled=false;
+  submitAnswer();
+}
+
+function submitAnswer(){
+  if(!selectedOpt)return;
+  const val=selectedOpt;
+  selectedOpt=null;
+  const card=document.getElementById('qcard');if(card)card.remove();
+  addUser(val);
+  answers.push(val);
+  step++;updateDots();
+  setTimeout(()=>{
+    showTyping();
+    setTimeout(()=>{
+      removeTyping();
+      if(step<3){
+        addBot(QS[step].q);
+        setTimeout(()=>showQCard(step),300);
+      } else {
+        showResults();
+      }
+    },900);
+  },300);
+}
+
+function showResults(){
+  const introText=getIntro(answers[0]);
+  const row=document.createElement('div');row.className='bot-row';row.style.animationDelay='0s';
+  row.innerHTML=`<div class="bot-avatar">🍽️</div><div class="intro-msg">${introText}</div>`;
+  main.appendChild(row);
+
+  const dishes=getDishes(answers[0],answers[1],answers[2]);
+  const badges=['b1','b2','b3'];
+  const nums=['01','02','03'];
+  const emojis=['🥇','🥈','🥉'];
+
+  dishes.forEach((d,i)=>{
+    setTimeout(()=>{
+      const card=document.createElement('div');card.className='r-card';
+      card.style.animationDelay=(i*0.15)+'s';
+      card.innerHTML=`
+        <div class="r-header">
+          <div class="r-badge ${badges[i]}">${nums[i]}</div>
+          <div>
+            <div class="r-name">${d.name}</div>
+            <div class="r-sub">${d.sub}</div>
+          </div>
+        </div>
+        <div class="r-body">
+          <div class="r-row">
+            <span class="r-lbl">気分</span>
+            <span>${d.why}</span>
+          </div>
+          <div class="r-row">
+            <span class="r-lbl">バイブ</span>
+            <span><span class="vibe-tag">${d.vibe}</span></span>
+          </div>
+          <div class="r-row">
+            <span class="r-lbl">食べ方</span>
+            <span>${d.how}</span>
+          </div>
+        </div>
+      `;
+      main.appendChild(card);window.scrollTo(0,document.body.scrollHeight);
+    },i*350);
+  });
+
+  setTimeout(()=>{
+    const rw=document.createElement('div');rw.className='restart-wrap';
+    const rb=document.createElement('button');rb.className='restart-btn';
+    rb.textContent='🔄 もう一度診断する';
+    rb.onclick=restart;rw.appendChild(rb);main.appendChild(rw);
+    window.scrollTo(0,document.body.scrollHeight);
+    step=4;updateDots();
+  },dishes.length*350+300);
+}
+
+function restart(){
+  step=0;answers=[];selectedOpt=null;
+  main.innerHTML='';updateDots();init();
+}
+
+function init(){
+  showTyping();
+  setTimeout(()=>{
+    removeTyping();
+    addBot("こんにちは！私は <strong>MoodFood</strong> — あなたの気分に合ったランチをご提案する食の案内役です。\n\n3つの質問に答えてください。今日の「あなたにぴったりな一品」を見つけましょう ✨");
+    setTimeout(()=>{addBot(QS[0].q);setTimeout(()=>showQCard(0),300);},600);
+  },900);
+}
+
+init();
+</script>
+</body>
+</html>
